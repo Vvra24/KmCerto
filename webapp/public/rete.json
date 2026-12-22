@@ -1,0 +1,7 @@
+{
+  "nota": "La rete e l'indirizzo del contratto a cui si collega la web app. Il primo contratto pubblicato su una rete locale di Hardhat appena avviata ha sempre questo indirizzo. rpc è il nodo da cui legge la pagina pubblica. La pagina online usa invece sepolia/rete.json, che GitHub copia al posto di questo file (vedi .github/workflows/test.yml).",
+  "nome": "Rete locale di Hardhat",
+  "chainId": 31337,
+  "indirizzo": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "rpc": "http://127.0.0.1:8545"
+}

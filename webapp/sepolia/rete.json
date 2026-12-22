@@ -1,0 +1,7 @@
+{
+  "nota": "La rete e l'indirizzo del contratto della pagina online. Sepolia è una rete di prova di Ethereum: i suoi ETH non hanno valore. rpc è un nodo pubblico e gratuito da cui legge la pagina pubblica. Quando GitHub pubblica la pagina, copia questo file al posto di public/rete.json (vedi .github/workflows/test.yml).",
+  "nome": "Sepolia",
+  "chainId": 11155111,
+  "indirizzo": "0xdd1aB9DB73B1D8C8F322e50a6A8B852414280942",
+  "rpc": "https://ethereum-sepolia-rpc.publicnode.com"
+}

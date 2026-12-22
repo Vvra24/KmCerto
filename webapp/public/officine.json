@@ -1,0 +1,17 @@
+{
+  "nota": "Dati inventati per il prototipo. Gli indirizzi sono i conti di prova pubblici della rete locale di Hardhat.",
+  "officine": [
+    {
+      "portafoglio": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "ragioneSociale": "Officina Rossi (inventata)",
+      "sede": "Bari",
+      "iscrizione": "Registro delle imprese, autoriparazione (dato inventato)"
+    },
+    {
+      "portafoglio": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "ragioneSociale": "Officina Verdi (inventata)",
+      "sede": "Bari",
+      "iscrizione": "Albo delle imprese artigiane, autoriparazione (dato inventato)"
+    }
+  ]
+}

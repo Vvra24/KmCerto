@@ -1,0 +1,9 @@
+node_modules/
+contratto/artifacts/
+contratto/cache/
+contratto/coverage/
+contratto/types/
+contratto/ignition/deployments/
+webapp/dist/
+.env
+.DS_Store

@@ -1,0 +1,70 @@
+# Lancia i test e Slither a ogni salvataggio e, se passano sul ramo main, pubblica la web app su GitHub Pages.
+name: test
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # I test del contratto usano anche il codice della web app.
+      - run: npm ci
+        working-directory: webapp
+      - run: npm ci && npm run copertura
+        working-directory: contratto
+      - run: npm test && npm run build
+        working-directory: webapp
+
+  slither:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Scarica solc 0.8.37 e controlla con sha256sum che sia il file ufficiale.
+      - run: |
+          npm ci
+          curl -sSfL -o solc https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.37+commit.f401782d
+          echo "5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a  solc" | sha256sum -c
+          chmod +x solc
+        working-directory: contratto
+      # Il controllo fallisce con un avviso di gravità media o alta.
+      - run: >-
+          pipx run --spec slither-analyzer==0.11.6 slither contracts/KmCerto.sol --solc ./solc
+          --solc-remaps "@openzeppelin/=node_modules/@openzeppelin/" --solc-args "--optimize --optimize-runs 200"
+          --filter-paths node_modules --fail-medium
+        working-directory: contratto
+
+  pagina:
+    needs: [test, slither]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Il repository è privato, quindi serve anche il permesso di leggere il codice.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # La web app prende l'ABI dal contratto compilato.
+      - run: npm ci && npm run compila
+        working-directory: contratto
+      # In dist/ i due file di Sepolia prendono il posto di quelli della rete locale.
+      - run: |
+          npm ci
+          npm run build
+          cp sepolia/rete.json sepolia/officine.json dist/
+        working-directory: webapp
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: webapp/dist
+      - uses: actions/deploy-pages@v5

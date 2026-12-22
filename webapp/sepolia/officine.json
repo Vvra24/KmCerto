@@ -1,0 +1,17 @@
+{
+  "nota": "Le officine della pagina online, su Sepolia. Dati inventati; gli indirizzi sono conti creati solo per la demo, sulla rete di prova. Quando GitHub pubblica la pagina, copia questo file al posto di public/officine.json (vedi .github/workflows/test.yml).",
+  "officine": [
+    {
+      "portafoglio": "0xe64e3275d4bfA4393b2cf89CdfD029E58Ac06497",
+      "ragioneSociale": "Officina Rossi (inventata)",
+      "sede": "Bari",
+      "iscrizione": "Registro delle imprese, autoriparazione (dato inventato)"
+    },
+    {
+      "portafoglio": "0xbF99F241dF0D6B98F172c545d773238d0D7abe3D",
+      "ragioneSociale": "Officina Verdi (inventata)",
+      "sede": "Bari",
+      "iscrizione": "Albo delle imprese artigiane, autoriparazione (dato inventato)"
+    }
+  ]
+}
