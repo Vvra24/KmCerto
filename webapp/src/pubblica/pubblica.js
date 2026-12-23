@@ -60,7 +60,7 @@ function disegnaIngresso(modulo) {
   const titolo = crea('h1', "Controlla i km di un'auto");
   const spiegazione = crea('p', 'Scrivi il telaio e i km del cruscotto: li confrontiamo con le letture che le officine hanno registrato a ogni intervento.');
   cielo.append(intestazione, titolo, spiegazione);
-  const piede = crea('p', 'Prototipo con dati inventati. Accesso per le ', 'piede');
+  const piede = crea('p', 'Dati inventati. Accesso per le ', 'piede');
   const officine = collegamento('officine', '?vista=officina');
   const amministratore = collegamento('amministratore', '?vista=amministratore');
   piede.append(officine, " e per l'", amministratore, '.');

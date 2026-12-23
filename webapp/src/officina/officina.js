@@ -347,7 +347,7 @@ export function mostraOfficina(app) {
   const perChiCompra = collegamento("Controlla un'auto", './');
   const intestazione = testata(perChiCompra);
   const titolo = crea('h1', 'Officina');
-  const spiegazione = crea('p', "Registra i km letti sull'auto, firmati con il portafoglio dell'officina. Prototipo con dati inventati.");
+  const spiegazione = crea('p', "Registra i km letti sull'auto, firmati con il portafoglio dell'officina. Dati inventati.");
   const pulsanteCollega = nuovoPulsante('Collega MetaMask', collegati);
   modulo.elemento.addEventListener('submit', controllaDati);
   // L'evento input del modulo scatta a ogni cambio di un campo o di una scelta.

@@ -15,7 +15,7 @@ export function mostraAmministratore(app) {
   const perChiCompra = collegamento("Controlla un'auto", './');
   const intestazione = testata(perChiCompra);
   const titolo = crea('h1', 'Amministratore');
-  const spiegazione = crea('p', 'Abilita e sospende le officine, e mette KmCerto in pausa. Prototipo con dati inventati.');
+  const spiegazione = crea('p', 'Abilita e sospende le officine, e mette KmCerto in pausa. Dati inventati.');
 
   // Qui si scrive il portafoglio di un'officina che non è nell'elenco.
   const indirizzoNuovo = crea('input', '');
