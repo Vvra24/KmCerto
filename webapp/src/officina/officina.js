@@ -18,7 +18,7 @@ function descrizione(p) {
   }
   if (p.operazione === 'rettifica') {
     const kmGiusti = numero(p.km);
-    return "Correzione dell'ultima lettura: " + kmGiusti + ' km. La riga sbagliata resta nella storia.';
+    return "Correzione dell'ultima lettura: " + kmGiusti + ' km. La lettura sbagliata resta nella storia.';
   }
   const vecchi = numero(p.kmVecchi);
   const nuovi = numero(p.kmNuovi);
@@ -252,7 +252,6 @@ export function mostraOfficina(app) {
   // stato ricorda le cose fra un clic e l'altro: il contratto, le officine, quello che si firmerà e la casella dell'informativa.
   const stato = { kmCerto: null, officine: [], preparata: null, informativa: null };
   const messaggio = nuovoMessaggio();
-  ricaricaSeCambiaMetaMask();
   const chi = crea('p', '', 'chi');
   const modulo = nuovoModulo();
   const anteprima = crea('div', '', 'anteprima');
@@ -269,6 +268,7 @@ export function mostraOfficina(app) {
     stato.preparata = null;
     anteprima.hidden = true;
     esito.hidden = true;
+    messaggio.textContent = '';
   }
 
   // Parte al clic su Collega MetaMask.
@@ -287,6 +287,7 @@ export function mostraOfficina(app) {
       stato.kmCerto = collegato.kmCerto;
       pulsanteCollega.hidden = true;
       lavoro.hidden = false;
+      ricaricaSeCambiaMetaMask();
     } catch (e) {
       mostraErrore(app, messaggio, e);
     }

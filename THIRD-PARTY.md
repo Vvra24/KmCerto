@@ -13,6 +13,6 @@ Il codice di KmCerto è nostro e non ha una licenza aperta (`UNLICENSED`). Usiam
 
 Questi strumenti non entrano in quello che si distribuisce:
 
-- Hardhat 3.19.0, `@nomicfoundation/hardhat-toolbox-mocha-ethers` 4.0.0, mocha 12.0.3, chai 6.3.0 e Vite 8.3.4: licenza MIT.
+- Hardhat 3.19.0, `@nomicfoundation/hardhat-toolbox-mocha-ethers` 4.0.0, mocha 12.0.3, chai 6.3.0 e Vite 8.3.8: licenza MIT.
 - Il compilatore Solidity 0.8.37: licenza GPL-3.0.
 - Slither 0.11.6, che controlla il contratto su GitHub: licenza AGPL-3.0.

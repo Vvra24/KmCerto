@@ -25,6 +25,16 @@ test("RF1.1, RF1.2, RF1.3: la pagina sa se il portafoglio è dell'amministratore
   await pausaORipresa(kmCerto, false);
   await pausaORipresa(kmCerto, true);
   assert.deepEqual(kmCerto.inviate, [['abilitaOfficina', ROSSI], ['sospendiOfficina', VERDI], ['pausa'], ['riprendi']]);
+  // Quello che il contratto rifiuta non si invia.
+  const rifiuto = new Error('rifiutata dal contratto');
+  const cheRifiuta = contrattoFinto({ rifiuta: rifiuto });
+  for (const acceso of [false, true]) {
+    const officina = abilitaOSospendi(cheRifiuta, { portafoglio: ROSSI, abilitata: acceso });
+    await assert.rejects(officina, { message: 'rifiutata dal contratto' });
+    const pausa = pausaORipresa(cheRifiuta, acceso);
+    await assert.rejects(pausa, { message: 'rifiutata dal contratto' });
+  }
+  assert.equal(cheRifiuta.inviate.length, 0);
   // Un'officina nuova entra nell'elenco una volta sola; un indirizzo sbagliato si rifiuta.
   const NUOVA = '0x' + '12'.repeat(20);
   const elenco = [];

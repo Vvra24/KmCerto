@@ -46,7 +46,11 @@ Poi tre comandi, ognuno in una finestra del Terminale:
 2. `cd contratto && npm run pubblica:locale -- --reset`: il contratto;
 3. `cd webapp && npm run anteprima`: la pagina.
 
-La pagina si apre su `http://localhost:4173/`. Per firmare, MetaMask va collegato alla blockchain di prova (`http://127.0.0.1:8545`, chainId 31337) con uno dei conti che stampa la prima finestra.
+La pagina si apre su `http://localhost:4173/`. Per firmare, MetaMask va collegato alla blockchain di prova (`http://127.0.0.1:8545`, chainId 31337), importando i primi tre conti che stampa la prima finestra: il conto 0 è l'amministratore, i conti 1 e 2 sono le due officine inventate.
+
+All'inizio la blockchain è vuota. Con il conto 0 si abilita l'Officina Rossi, con il conto 1 si registra una lettura, per esempio con il telaio `WVWZZZ1JZXW000001`, e dalla pagina pubblica si controlla la stessa auto.
+
+Su Windows i comandi si scrivono nel Prompt dei comandi (cmd), non in PowerShell.
 
 ## I test e il controllo automatico
 
@@ -62,7 +66,7 @@ A ogni salvataggio su GitHub partono da soli tre controlli:
 
 Oggi KmCerto gira in prova, ma è costruito per lavorare anche con dati veri.
 
-- **Dati di prova.** Per ora funziona su blockchain di prova, sul proprio computer o sulla rete Sepolia, con dati inventati e senza spendere soldi veri. Per usarlo davvero basta pubblicare il contratto sulla rete principale di Ethereum, dove ogni registrazione ha un piccolo costo, e indicare alla pagina la nuova rete: il codice resta lo stesso.
+- **Dati di prova.** Per ora funziona su blockchain di prova, sul proprio computer o sulla rete Sepolia, con dati inventati e senza spendere soldi veri. Per usarlo con auto vere servono le autorizzazioni e una valutazione sulla privacy. Poi si pubblica il contratto sulla rete principale di Ethereum, dove ogni registrazione ha un piccolo costo, e si indica alla pagina la nuova rete: il codice resta lo stesso.
 - **Chi scrive i km.** Li scrive l'officina abilitata, che ne risponde. La blockchain li conserva e mostra chi li ha firmati e quando. Con officine vere, ogni passaggio in officina diventa una lettura firmata.
 - **Chi abilita le officine.** Per ora il nostro gruppo, che fa da amministratore. In un sistema reale lo farebbe un consorzio di associazioni di categoria.
 - **Dove si apre.** La pagina pubblica si apre da iPhone, con iOS 16.4 o più recente, e da Chrome, dalla versione 111 in poi. Per l'officina e l'amministratore serve un computer con Chrome e MetaMask.

@@ -19,7 +19,7 @@ export async function controllaRete(provider, rete) {
   const reteCollegata = await provider.getNetwork();
   const numeroRete = Number(reteCollegata.chainId);
   if (numeroRete !== rete.chainId) {
-    throw new DatoSbagliato('Non sei sulla rete «' + rete.nome + '»: cambiala in MetaMask.');
+    throw new DatoSbagliato('Non sei sulla rete «' + rete.nome + '»: cambiala in MetaMask, poi riprova.');
   }
   // getCode dà 0x dove non c'è un contratto.
   const codice = await provider.getCode(rete.indirizzo);
@@ -31,7 +31,7 @@ export async function controllaRete(provider, rete) {
 // Si collega a MetaMask e dà il contratto pronto per firmare, con l'account scelto.
 export async function collega(ethereum, rete) {
   if (!ethereum) {
-    throw new DatoSbagliato('MetaMask non è installato in questo browser: installalo, poi ricarica la pagina.');
+    throw new DatoSbagliato("In questo browser non c'è MetaMask: questa pagina si usa da un computer, con Chrome e MetaMask.");
   }
   const provider = new BrowserProvider(ethereum, undefined, SENZA_CACHE);
   await provider.send('eth_requestAccounts', []);
@@ -63,6 +63,7 @@ const MESSAGGI = {
   OfficinaGiaAbilitata: 'Questa officina è già abilitata.',
   OfficinaNonAbilitata: 'Questa officina non è abilitata, quindi non si può sospendere.',
   RuoliIncompatibili: "L'amministratore non può essere anche un'officina.",
+  ExpectedPause: 'KmCerto è già attivo: ricarica la pagina.',
   EnforcedPause: 'KmCerto è in pausa: per ora non si scrive niente. Le letture già scritte restano leggibili.',
   AccessControlUnauthorizedAccount: 'Questo portafoglio non ha il permesso di fare questa operazione.',
 };
@@ -73,7 +74,14 @@ export function messaggioDiErrore(errore) {
   }
   // ACTION_REJECTED vuol dire che l'utente ha premuto Rifiuta in MetaMask.
   if (errore && errore.code === 'ACTION_REJECTED') {
-    return 'Firma annullata in MetaMask: non è stato scritto niente.';
+    return 'Richiesta annullata in MetaMask: non è stato scritto niente.';
+  }
+  // -32002 vuol dire che MetaMask ha già una richiesta aperta, che aspetta una risposta.
+  if (errore && errore.error && errore.error.code === -32002) {
+    return 'MetaMask aspetta già una tua risposta: aprilo e rispondi, poi riprova.';
+  }
+  if (errore && errore.code === 'INSUFFICIENT_FUNDS') {
+    return 'Nel portafoglio non ci sono abbastanza ETH per pagare la transazione.';
   }
   // navigator.onLine è false quando il telefono o il computer non ha rete, per esempio in modalità aereo.
   if (navigator.onLine === false) {
@@ -91,13 +99,14 @@ export function messaggioDiErrore(errore) {
     }
     return "Il contratto ha rifiutato l'operazione (" + nome + ').';
   }
-  // Per gli altri errori mostriamo il testo dell'errore: quello corto di ethers, se c'è.
+  // fetch dà un TypeError se il nodo è spento; gli errori di ethers hanno shortMessage. I loro testi sono in inglese.
+  if (errore instanceof TypeError || (errore && errore.shortMessage)) {
+    return 'Il nodo della rete non risponde come dovrebbe: aspetta un momento e riprova.';
+  }
+  // Gli altri errori sono i nostri, già in italiano.
   let testo = errore;
   if (errore && errore.message) {
     testo = errore.message;
-  }
-  if (errore && errore.shortMessage) {
-    testo = errore.shortMessage;
   }
   return 'Qualcosa non ha funzionato: ' + testo;
 }

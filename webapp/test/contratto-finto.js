@@ -57,6 +57,7 @@ function funzioneCheScrive(finto, nome, dati) {
   return invia;
 }
 
+// Come in ethers, status 1 vuol dire che la transazione è riuscita.
 async function ricevutaFinta() {
-  return {};
+  return { status: 1 };
 }

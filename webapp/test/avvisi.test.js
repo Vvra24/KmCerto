@@ -24,9 +24,17 @@ test('RF2.3: nessun avviso per una lettura normale; un avviso per i km in calo, 
   const storia = storiaDiUnaLettura(50000);
   const normale = avvisi(TELAIO, storia, 52000);
   assert.equal(normale.length, 0);
+  const kmUguali = avvisi(TELAIO, storia, 50000);
+  assert.equal(kmUguali.length, 0);
   const inCalo = avvisi(TELAIO, storia, 49000);
   const parlaDelCalo = inCalo[0].startsWith("49.000 km sono meno dell'ultima lettura");
   assert.ok(parlaDelCalo);
+  // Con più letture conta l'ultima.
+  const altraLettura = storiaDiUnaLettura(60000);
+  const dueLetture = storia.concat(altraLettura);
+  const sottoLUltima = avvisi(TELAIO, dueLetture, 55000);
+  const parlaDellUltima = sottoLUltima[0].includes('ultima lettura (60.000 km');
+  assert.ok(parlaDellUltima);
   const salto = avvisi(TELAIO, storia, 90000);
   const parlaDelSalto = salto[0].includes('più di 1.000 al giorno');
   assert.ok(parlaDelSalto);

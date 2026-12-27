@@ -63,20 +63,20 @@ export function nuovoMessaggio() {
   return messaggio;
 }
 
-// Blocca tutti i pulsanti della vista e scrive nel messaggio che cosa succede.
+// Blocca i pulsanti e i campi della vista, così quello che si sta controllando non cambia, e scrive che cosa succede.
 export function blocca(app, messaggio, testo) {
-  const pulsanti = app.querySelectorAll('button');
-  for (const pulsante of pulsanti) {
-    pulsante.disabled = true;
+  const comandi = app.querySelectorAll('button, input, select');
+  for (const comando of comandi) {
+    comando.disabled = true;
   }
   messaggio.className = 'messaggio';
   messaggio.textContent = testo;
 }
 
 export function sblocca(app, messaggio, testo) {
-  const pulsanti = app.querySelectorAll('button');
-  for (const pulsante of pulsanti) {
-    pulsante.disabled = false;
+  const comandi = app.querySelectorAll('button, input, select');
+  for (const comando of comandi) {
+    comando.disabled = false;
   }
   messaggio.className = 'messaggio';
   messaggio.textContent = testo;
@@ -88,7 +88,8 @@ export function mostraErrore(app, messaggio, errore) {
   messaggio.className = 'messaggio errore';
 }
 
-// Se in MetaMask si cambia account o rete, la pagina si ricarica.
+// Se in MetaMask si cambia account o rete, la pagina si ricarica. Si chiama dopo il collegamento, perché anche il primo
+// collegamento conta come un cambio di account.
 export function ricaricaSeCambiaMetaMask() {
   if (window.ethereum && window.ethereum.on) {
     window.ethereum.on('accountsChanged', ricarica);

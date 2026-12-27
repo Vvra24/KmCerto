@@ -44,7 +44,7 @@ jobs:
     needs: [test, slither]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Il repository è privato, quindi serve anche il permesso di leggere il codice.
+    # Servono i permessi di leggere il codice e di pubblicare la pagina.
     permissions:
       contents: read
       pages: write

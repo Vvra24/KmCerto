@@ -30,7 +30,7 @@ export function avvisiPrimaDellaFirma(dati) {
   const kmAlGiorno = (dati.km - ultima.km) / giorni;
   if (dati.km < ultima.km) {
     avvisi.push(kmNuovi + " km sono meno dell'ultima lettura (" + kmUltima + ' km, ' + dataUltima
-      + '): la riga resterà segnata come anomalia, e chi compra la vedrà.');
+      + '): la lettura resterà segnata «km in calo», e chi compra la vedrà.');
   } else if (kmAlGiorno > SOGLIE.kmAlGiorno) {
     const differenza = numero(dati.km - ultima.km);
     const soglia = numero(SOGLIE.kmAlGiorno);
@@ -65,7 +65,7 @@ export async function prepara(kmCerto, operazione, valori, adesso) {
     if (!TIPI_DI_LETTURA.includes(valori.tipo)) {
       throw new DatoSbagliato('Scegli il tipo: tagliando, riparazione, revisione o verifica.');
     }
-    p.km = kmScritti(valori.km, 'Km');
+    p.km = kmScritti(valori.km, 'Km sul contachilometri');
     // La posizione in TIPI è il numero del tipo nel contratto.
     p.tipo = TIPI.indexOf(valori.tipo);
     kmDaControllare = p.km;

@@ -64,6 +64,10 @@ describe("KmCerto", function () {
     await expect(sospensione).to.emit(kmCerto, "RoleRevoked");
     const scritturaDaSospesa = officinaEstranea.registra(CODICE, 2000, Tipo.Tagliando);
     await expect(scritturaDaSospesa).to.be.revertedWithCustomError(kmCerto, NON_AUTORIZZATO);
+    const rettificaDaSospesa = officinaEstranea.rettifica(CODICE, 1500);
+    await expect(rettificaDaSospesa).to.be.revertedWithCustomError(kmCerto, NON_AUTORIZZATO);
+    const cambioDaSospesa = officinaEstranea.sostituisciContachilometri(CODICE, 2000, 0);
+    await expect(cambioDaSospesa).to.be.revertedWithCustomError(kmCerto, NON_AUTORIZZATO);
     const doppiaSospensione = kmCerto.sospendiOfficina(estraneo.address);
     await expect(doppiaSospensione).to.be.revertedWithCustomError(kmCerto, "OfficinaNonAbilitata");
     // La riga dell'officina sospesa resta.
@@ -75,6 +79,10 @@ describe("KmCerto", function () {
     await expect(messaInPausa).to.emit(kmCerto, "Paused");
     const scritturaInPausa = officinaRossi.registra(CODICE, 3000, Tipo.Tagliando);
     await expect(scritturaInPausa).to.be.revertedWithCustomError(kmCerto, "EnforcedPause");
+    const rettificaInPausa = officinaRossi.rettifica(CODICE, 2500);
+    await expect(rettificaInPausa).to.be.revertedWithCustomError(kmCerto, "EnforcedPause");
+    const cambioInPausa = officinaRossi.sostituisciContachilometri(CODICE, 3000, 0);
+    await expect(cambioInPausa).to.be.revertedWithCustomError(kmCerto, "EnforcedPause");
     const inPausa = await leggiRighe(kmCerto);
     expect(inPausa.length).to.equal(2);
     const ripresa = kmCerto.riprendi();
@@ -99,6 +107,8 @@ describe("KmCerto", function () {
     await expect(cambioInUnColpo).to.be.revertedWithCustomError(kmCerto, "AccessControlEnforcedDefaultAdminRules");
     const cambioDellAttesa = kmCerto.changeDefaultAdminDelay(0);
     await expect(cambioDellAttesa).to.be.revertedWithCustomError(kmCerto, "AttesaFissa");
+    const attesa = await kmCerto.defaultAdminDelay();
+    expect(Number(attesa)).to.equal(3 * 24 * 60 * 60);
     // Un'officina non può diventare amministratore.
     await kmCerto.beginDefaultAdminTransfer(rossi.address);
     await networkHelpers.time.increase(TRE_GIORNI_E_UN_SECONDO);
@@ -131,10 +141,13 @@ describe("KmCerto", function () {
     await expect(scritturaEstranea).to.be.revertedWithCustomError(kmCerto, NON_AUTORIZZATO);
     const tipoSbagliato = officinaRossi.registra(CODICE, 1000, Tipo.Rettifica);
     await expect(tipoSbagliato).to.be.revertedWithCustomError(kmCerto, "TipoNonAmmesso");
+    const cambioFinto = officinaRossi.registra(CODICE, 1000, Tipo.InizioContachilometri);
+    await expect(cambioFinto).to.be.revertedWithCustomError(kmCerto, "TipoNonAmmesso");
     const senzaCodice = officinaRossi.registra(ethers.ZeroHash, 1000, Tipo.Tagliando);
     await expect(senzaCodice).to.be.revertedWithCustomError(kmCerto, "CodiceNullo");
     await officinaRossi.registra(CODICE, 61200, Tipo.Tagliando);
-    await officinaRossi.registra(CODICE, 16200, Tipo.Tagliando);
+    const inCalo = officinaRossi.registra(CODICE, 16200, Tipo.Tagliando);
+    await expect(inCalo).to.emit(kmCerto, "RigaRegistrata").withArgs(CODICE, 2, rossi.address, 16200, Tipo.Tagliando, true);
     await officinaRossi.registra(CODICE, 17000, Tipo.Tagliando);
     await officinaRossi.registra(CODICE, 17000, Tipo.Tagliando);
     // Solo la lettura a 16.200 km è un'anomalia: una lettura uguale alla precedente non lo è.
@@ -167,15 +180,23 @@ describe("KmCerto", function () {
     const ALTRA_AUTO = await codiceAuto("WVWZZZ1JZXW000002");
     await officinaRossi.registra(ALTRA_AUTO, 1000, Tipo.Tagliando);
     await officinaRossi.rettifica(ALTRA_AUTO, 10000);
-    // Una rettifica con meno km della lettura prima di quella sbagliata è un'anomalia.
-    await officinaRossi.registra(ALTRA_AUTO, 20000, Tipo.Tagliando);
+    // Conta la lettura prima di quella sbagliata: con gli stessi km la rettifica non è un'anomalia, con meno km sì.
+    await officinaRossi.registra(ALTRA_AUTO, 20000, Tipo.Verifica);
+    await officinaRossi.rettifica(ALTRA_AUTO, 10000);
     await officinaRossi.rettifica(ALTRA_AUTO, 9000);
+    // Le rettifiche dopo non tolgono l'anomalia.
+    await officinaRossi.registra(ALTRA_AUTO, 9500, Tipo.Tagliando);
+    await officinaRossi.rettifica(ALTRA_AUTO, 9600);
     const storiaAltraAuto = await kmCerto.storia(ALTRA_AUTO);
-    expect(storiaAltraAuto[3].anomalia).to.equal(true);
+    const anomalie = [];
+    for (const riga of storiaAltraAuto) {
+      anomalie.push(riga.anomalia);
+    }
+    expect(anomalie).to.deep.equal([false, false, false, false, true, false, false]);
   });
   it("RF2.5, RF7.1: il contachilometri sostituito scrive due righe e dopo si confronta con il nuovo; un'altra officina registra una verifica dopo l'anomalia", async function () {
     await officinaRossi.registra(CODICE, 90000, Tipo.Tagliando);
-    await officinaRossi.sostituisciContachilometri(CODICE, 91000, 0);
+    await officinaRossi.sostituisciContachilometri(CODICE, 90000, 0);
     // Un cambio di contachilometri non si rettifica, e senza il codice dell'auto non si scrive.
     const rettificaDelCambio = officinaRossi.rettifica(CODICE, 10);
     await expect(rettificaDelCambio).to.be.revertedWithCustomError(kmCerto, "NienteDaRettificare");
@@ -184,7 +205,7 @@ describe("KmCerto", function () {
     await officinaRossi.registra(CODICE, 500, Tipo.Tagliando);
     const elenco = await leggiRighe(kmCerto);
     const dopoLaPrima = elenco.slice(1);
-    expect(dopoLaPrima).to.deep.equal([[rossi.address, 91000, Tipo.FineContachilometri, false],
+    expect(dopoLaPrima).to.deep.equal([[rossi.address, 90000, Tipo.FineContachilometri, false],
       [rossi.address, 0, Tipo.InizioContachilometri, false], [rossi.address, 500, Tipo.Tagliando, false]]);
     // Dopo un'anomalia, un'altra officina registra una verifica.
     await officinaRossi.registra(CODICE, 75000, Tipo.Tagliando);
@@ -196,6 +217,9 @@ describe("KmCerto", function () {
     // Se il contachilometri tolto ha meno km dell'ultima lettura, la sua riga è un'anomalia.
     await officinaRossi.sostituisciContachilometri(CODICE, 60000, 0);
     const conAltroCambio = await leggiRighe(kmCerto);
+    // Le righe di prima sono rimaste uguali, anomalia compresa.
+    const righeDiPrima = conAltroCambio.slice(0, conVerifica.length);
+    expect(righeDiPrima).to.deep.equal(conVerifica);
     const righeDelCambio = conAltroCambio.slice(-2);
     expect(righeDelCambio).to.deep.equal([[rossi.address, 60000, Tipo.FineContachilometri, true],
       [rossi.address, 0, Tipo.InizioContachilometri, false]]);

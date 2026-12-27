@@ -4,11 +4,14 @@ import { numero } from './km.js';
 // I tipi di riga sono nello stesso ordine dell'enum Tipo di KmCerto.sol, quindi la posizione è il numero del tipo.
 export const TIPI = ['Tagliando', 'Riparazione', 'Revisione', 'Verifica', 'Rettifica', 'FineContachilometri', 'InizioContachilometri'];
 const VERIFICA = 3;
-const RETTIFICA = 4;
+export const RETTIFICA = 4;
 const FINE = 5;
 const INIZIO = 6;
 
 export function nomeDelTipo(n) {
+  if (n === RETTIFICA) {
+    return 'Correzione';
+  }
   if (n === FINE) {
     return 'Contachilometri tolto';
   }
@@ -99,7 +102,9 @@ export function semaforo(righe, dati) {
       continue;
     }
     const kmRiga = numero(riga.km);
-    rossi.push('Km in calo: ' + kmRiga + ' km registrati, meno della lettura precedente');
+    // Una lettura è in calo rispetto a quella prima, quindi una riga prima c'è sempre.
+    const kmPrima = numero(effettive[i - 1].km);
+    rossi.push('Km in calo fra due letture: da ' + kmPrima + ' a ' + kmRiga + ' km');
     // Cerchiamo, nelle righe dopo, una verifica di un'altra officina.
     let verifica = null;
     for (let j = i + 1; j < effettive.length; j++) {
@@ -128,21 +133,24 @@ export function semaforo(righe, dati) {
   if (kmCruscotto === undefined) {
     gialli.push('Km del cruscotto non inseriti');
   }
-  let rettifiche = 0;
-  let sostituito = false;
-  for (const r of righe) {
-    if (r.tipo === RETTIFICA) {
-      rettifiche = rettifiche + 1;
+  // La riga sbagliata sta subito prima della rettifica; il contachilometri nuovo subito dopo quello tolto.
+  for (let i = 0; i < righe.length; i++) {
+    const kmScritti = numero(righe[i].km);
+    if (righe[i].tipo === RETTIFICA) {
+      const kmSbagliati = numero(righe[i - 1].km);
+      gialli.push("Una lettura è stata corretta: l'officina aveva scritto " + kmSbagliati + ' km, poi ha corretto in ' + kmScritti + ' km');
     }
-    if (r.tipo === FINE) {
-      sostituito = true;
+    if (righe[i].tipo === FINE) {
+      const kmNuovi = numero(righe[i + 1].km);
+      let sostituzione = 'Contachilometri sostituito: quello vecchio segnava ' + kmScritti + ' km, quello nuovo è partito da ' + kmNuovi + ' km';
+      // Così chi compra sa i km veri, anche se il cambio è servito ad abbassarli.
+      const differenza = righe[i].km - righe[i + 1].km;
+      if (differenza > 0) {
+        const kmDaAggiungere = numero(differenza);
+        sostituzione = sostituzione + '. Ai km del cruscotto vanno aggiunti ' + kmDaAggiungere + ' km';
+      }
+      gialli.push(sostituzione);
     }
-  }
-  if (rettifiche > 0) {
-    gialli.push('Rettifiche: ' + rettifiche);
-  }
-  if (sostituito) {
-    gialli.push('Contachilometri sostituito');
   }
 
   // È giallo anche quando fra l'ultima riga e oggi sono passati più di 24 mesi.

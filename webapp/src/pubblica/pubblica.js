@@ -1,16 +1,19 @@
 // Disegna la pagina pubblica, dove si controlla un'auto senza MetaMask; i calcoli stanno in azioni.js.
 import { collegaInLettura } from '../comune/contratto.js';
-import { nomeDelTipo } from '../comune/semaforo.js';
+import { RETTIFICA, nomeDelTipo, sequenzaEffettiva } from '../comune/semaforo.js';
 import { numero, giorno } from '../comune/km.js';
 import { crea, nuovoPulsante, collegamento, etichetta, leggiJson, testata, nuovoMessaggio, blocca, sblocca,
   mostraErrore, nomeOfficina } from '../pagina.js';
 import { verificaAuto } from './azioni.js';
 
 // luce dice quale luce si accende: 0 rossa, 1 gialla, 2 verde, -1 nessuna.
+// seTorna è la fine della frase quando il colore non è verde ma i km del cruscotto tornano.
 const STATI = {
   verde: { titolo: 'Regolare', frase: 'I km del cruscotto tornano con le letture registrate dalle officine.', luce: 2 },
-  giallo: { titolo: 'Da controllare', frase: 'Ci sono cose da guardare meglio: leggi i motivi qui sotto.', luce: 1 },
-  rosso: { titolo: 'Km in calo', frase: 'I km non tornano con le letture registrate dalle officine.', luce: 0 },
+  giallo: { titolo: 'Da controllare', frase: 'Ci sono cose da guardare meglio: leggi i motivi qui sotto.', luce: 1,
+    seTorna: ". C'è però qualcosa da sapere: leggi qui sotto." },
+  rosso: { titolo: 'Km in calo', frase: 'I km non tornano con le letture registrate dalle officine.', luce: 0,
+    seTorna: ', ma i km erano già scesi prima: leggi qui sotto.' },
   nessuno: { titolo: 'Nessuna registrazione', frase: "Nessuna officina ha registrato quest'auto su KmCerto: non sappiamo niente dei suoi km.", luce: -1 },
 };
 
@@ -93,8 +96,22 @@ function aggiungiEsitoDelQR(esito, qr) {
   }
 }
 
+function fraseDelSemaforo(s, r) {
+  if (s.seTorna === undefined || r.kmCruscotto === undefined) {
+    return s.frase;
+  }
+  const effettive = sequenzaEffettiva(r.righe);
+  const ultima = effettive[effettive.length - 1];
+  if (r.kmCruscotto < ultima.km) {
+    return s.frase;
+  }
+  const kmUltima = numero(ultima.km);
+  return "I km del cruscotto tornano con l'ultima lettura, che è di " + kmUltima + ' km' + s.seTorna;
+}
+
 // Il semaforo: tre luci, con accesa quella del colore, e accanto il titolo e la frase.
-function aggiungiSemaforo(esito, colore) {
+function aggiungiSemaforo(esito, r) {
+  const colore = r.semaforo.colore;
   const s = STATI[colore];
   const luci = crea('div', '', 'luci');
   for (let i = 0; i < 3; i++) {
@@ -106,7 +123,8 @@ function aggiungiSemaforo(esito, colore) {
   }
   const parole = crea('div', '');
   const titoloStato = crea('h2', s.titolo);
-  const frase = crea('p', s.frase);
+  const testoFrase = fraseDelSemaforo(s, r);
+  const frase = crea('p', testoFrase);
   parole.append(titoloStato, frase);
   const verdetto = crea('div', '', 'verdetto ' + colore);
   verdetto.append(luci, parole);
@@ -129,8 +147,8 @@ function aggiungiMotivi(esito, semaforo) {
   esito.append(scheda);
 }
 
-// Una riga della storia: a sinistra il tipo, la data e l'officina; a destra i km.
-function voceDellaStoria(riga, officine) {
+// Una riga della storia: a sinistra il tipo, la data e l'officina; a destra i km, barrati se la riga è stata corretta.
+function voceDellaStoria(riga, corretta, officine) {
   const nomeTipo = nomeDelTipo(riga.tipo);
   const tipo = crea('span', nomeTipo, 'tipo');
   const quando = giorno(riga.data);
@@ -139,9 +157,21 @@ function voceDellaStoria(riga, officine) {
   const sinistra = crea('div', '');
   sinistra.append(tipo, chi);
   const kmRiga = numero(riga.km);
-  const kmScritti = crea('span', kmRiga + ' km', 'km');
+  const kmScritti = crea('span', '', 'km');
   const voce = crea('li', '');
-  if (riga.anomalia) {
+  if (corretta) {
+    const barrati = crea('s', kmRiga + ' km');
+    let testoNota = 'poi corretto';
+    if (riga.anomalia) {
+      testoNota = 'in calo, poi corretto';
+    }
+    const nota = crea('small', testoNota);
+    kmScritti.append(barrati, nota);
+    voce.className = 'corretta';
+  } else {
+    kmScritti.append(kmRiga + ' km');
+  }
+  if (riga.anomalia && !corretta) {
     const calo = crea('small', 'km in calo');
     kmScritti.append(calo);
     voce.className = 'calo';
@@ -150,14 +180,18 @@ function voceDellaStoria(riga, officine) {
   return voce;
 }
 
-// La storia si scrive partendo dalla riga più recente.
+// La storia si scrive partendo dalla riga più recente. Una riga è stata corretta se quella dopo è una rettifica.
 function aggiungiStoria(esito, righe, officine) {
   if (righe.length === 0) {
     return;
   }
   const storia = crea('ol', '', 'tempo');
   for (let i = righe.length - 1; i >= 0; i--) {
-    const voce = voceDellaStoria(righe[i], officine);
+    let corretta = false;
+    if (i + 1 < righe.length && righe[i + 1].tipo === RETTIFICA) {
+      corretta = true;
+    }
+    const voce = voceDellaStoria(righe[i], corretta, officine);
     storia.append(voce);
   }
   let quante = righe.length + ' letture';
@@ -237,7 +271,7 @@ export function mostraPubblica(app, qr) {
     esito.append(indietro);
     aggiungiAuto(esito, r);
     aggiungiEsitoDelQR(esito, r.qr);
-    aggiungiSemaforo(esito, r.semaforo.colore);
+    aggiungiSemaforo(esito, r);
     aggiungiMotivi(esito, r.semaforo);
     aggiungiStoria(esito, r.righe, stato.officine);
     aggiungiNota(esito);

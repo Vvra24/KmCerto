@@ -8,7 +8,6 @@ export function mostraAmministratore(app) {
   // stato.inPausa è la pausa letta dalla blockchain l'ultima volta.
   const stato = { kmCerto: null, account: null, officine: [], inPausa: false };
   const messaggio = nuovoMessaggio();
-  ricaricaSeCambiaMetaMask();
   const chi = crea('p', '', 'chi');
   const lavoro = crea('div', '');
   lavoro.hidden = true;
@@ -42,6 +41,7 @@ export function mostraAmministratore(app) {
       await aggiorna();
       sblocca(app, messaggio, '');
       pulsanteCollega.hidden = true;
+      ricaricaSeCambiaMetaMask();
     } catch (e) {
       mostraErrore(app, messaggio, e);
     }
@@ -85,7 +85,7 @@ export function mostraAmministratore(app) {
       elenco.append(voce);
     }
 
-    let testoPausa = 'KmCerto è attivo: le officine abilitate scrivono.';
+    let testoPausa = 'KmCerto è attivo: le officine abilitate possono scrivere.';
     let testoPulsante = 'Metti in pausa';
     if (s.inPausa) {
       testoPausa = 'KmCerto è in pausa: nessuna officina può scrivere.';

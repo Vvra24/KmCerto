@@ -103,9 +103,10 @@ export function mettiLoStile() {
   regola(foglio, '.tempo li', { display: 'flex', 'justify-content': 'space-between', padding: '0.5rem 0', 'border-bottom': '1px solid ' + LINEA });
   regola(foglio, '.tempo .tipo', { display: 'block', 'font-weight': '600' });
   regola(foglio, '.tempo .chi', { display: 'block', 'font-size': '0.85rem' });
-  regola(foglio, '.tempo .km', { 'font-weight': '700', 'text-align': 'right' });
+  regola(foglio, '.tempo .km', { 'font-weight': '700', 'text-align': 'right', 'white-space': 'nowrap', 'padding-left': '0.8rem' });
   regola(foglio, '.tempo .km small', { display: 'block', 'font-size': '0.72rem', 'text-transform': 'uppercase' });
   regola(foglio, '.tempo li.calo .km', { color: ROSSO });
+  regola(foglio, '.tempo li.corretta .km', { color: ARDESIA });
 
   // Le regole che seguono valgono per la vista officina.
   regola(foglio, '.anomalia', { color: ROSSO });

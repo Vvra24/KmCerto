@@ -12,6 +12,8 @@ test('RF5.4: il link del QR porta il codice e gli ultimi 4 caratteri del telaio,
   const letto = leggiLinkDelQR(indirizzo.hash);
   assert.deepEqual(letto, { codice: CODICE, finale: '0001' });
   // Un link che non è di KmCerto non si legge.
-  const nonNostro = leggiLinkDelQR('#c=123&t=0001');
-  assert.equal(nonNostro, null);
+  const codiceCorto = leggiLinkDelQR('#c=0x123&t=0001');
+  assert.equal(codiceCorto, null);
+  const finaleCorto = leggiLinkDelQR('#c=' + CODICE + '&t=001');
+  assert.equal(finaleCorto, null);
 });
