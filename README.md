@@ -6,6 +6,8 @@ I km di un'auto usata si possono scalare, e un contachilometri scalato non è fa
 
 KmCerto è un libretto di bordo digitale: ogni volta che l'auto passa in officina, l'officina ne firma i km, e la firma non si può più cancellare. Chi compra scrive il numero di telaio e i km del cruscotto, e vede se tornano con quelli firmati dalle officine.
 
+La pagina online è https://vvra24.github.io/KmCerto/. Per provarla basta il telaio WVWZZZ1JZXW000001: con 75.200 km il semaforo è verde, con 64.000 è rosso.
+
 ## Il problema e chi lo usa
 
 Nel 2025 la Commissione europea ha proposto di registrare i km a ogni passaggio in officina ([proposta COM(2025) 180](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:52025PC0180)). In Belgio, dove si fa dal 2006, le frodi sono scese da oltre 60.000 all'anno a 1.466 nel 2025 ([rapporto Car-Pass 2025](https://www.car-pass.be/public/files/8952_CAP_Jaarverslag-2025_ENG_v5bis-Interactief.pdf)).
