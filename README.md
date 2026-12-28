@@ -31,28 +31,42 @@ Abbiamo scelto una blockchain e non un normale database per quattro motivi:
 - chi compra controlla da solo, senza chiedere il permesso a nessuno;
 - ogni lettura è firmata, e si sa sempre quale officina l'ha scritta.
 
-## Come accenderlo sul computer
+## Come provarlo
 
-Servono Node.js 24 o più recente e Chrome con MetaMask. Gira tutto sul computer, su una blockchain di prova, senza soldi veri.
+Ci sono due modi.
 
-La prima volta, dalla cartella del progetto:
+### 1. Senza MetaMask, con i dati già pronti
 
-```
-cd contratto && npm ci && npm run compila && cd ..
-cd webapp && npm ci && cd ..
-```
+Non si installa niente. Si apre [la pagina online](https://vvra24.github.io/KmCerto/), si scrive uno dei dieci telai di [DATI-DI-PROVA.md](DATI-DI-PROVA.md) e si preme «Controlla». Si fa la parte di chi compra: i dati sono inventati, ma la pagina e la blockchain sono quelle vere del progetto.
 
-Poi tre comandi, ognuno in una finestra del Terminale:
+### 2. Con MetaMask, inserendo i propri dati
 
-1. `cd contratto && npm run nodo`: la blockchain di prova;
-2. `cd contratto && npm run pubblica:locale -- --reset`: il contratto;
-3. `cd webapp && npm run anteprima`: la pagina.
+Si scarica il progetto e si accende sul proprio computer. Si abilita un'officina, si firma una lettura con i km che si vogliono e si controlla l'auto. Online firmano solo le officine abilitate da noi: per questo la firma si prova sul computer.
 
-La pagina si apre su `http://localhost:4173/`. Per firmare, MetaMask va collegato alla blockchain di prova (`http://127.0.0.1:8545`, chainId 31337), importando i primi tre conti che stampa la prima finestra: il conto 0 è l'amministratore, i conti 1 e 2 sono le due officine inventate.
+Servono Node.js 24 o più recente e Chrome con MetaMask. La blockchain è di prova, senza soldi veri. Su Windows i comandi si scrivono nel Prompt dei comandi (cmd), non in PowerShell.
 
-All'inizio la blockchain è vuota. Con il conto 0 si abilita l'Officina Rossi, con il conto 1 si registra una lettura, per esempio con il telaio `WVWZZZ1JZXW000001`, e dalla pagina pubblica si controlla la stessa auto.
+1. Su GitHub si preme «Code», poi «Download ZIP», e si apre l'archivio.
+2. Si apre il Terminale nella cartella del progetto e, solo la prima volta, si scrive:
 
-Su Windows i comandi si scrivono nel Prompt dei comandi (cmd), non in PowerShell.
+   ```
+   cd contratto && npm ci && npm run compila && cd ..
+   cd webapp && npm ci && cd ..
+   ```
+
+3. Si aprono tre finestre del Terminale nella stessa cartella, e in ognuna si scrive un comando, in quest'ordine:
+
+   ```
+   cd contratto && npm run nodo
+   cd contratto && npm run pubblica:locale -- --reset
+   cd webapp && npm run anteprima
+   ```
+
+   Il primo accende la blockchain di prova, il secondo ci mette il contratto, il terzo apre la pagina.
+4. Si apre `http://localhost:4173/`.
+5. In MetaMask si aggiunge la rete di prova (`http://127.0.0.1:8545`, chainId 31337) e si importano i primi tre conti che compaiono nella prima finestra: il conto 0 è l'amministratore, i conti 1 e 2 sono le due officine inventate. Al primo collegamento si spuntano tutti e tre.
+6. Con il conto 0 si abilita l'Officina Rossi. Con il conto 1 si registra una lettura. Dalla prima pagina si controlla la stessa auto.
+
+Se si chiude la prima finestra la blockchain si azzera: si ripetono i tre comandi.
 
 ## I test e il controllo automatico
 
